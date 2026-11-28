@@ -46,8 +46,8 @@ names it; the first `lake build` in the repository makes Elan download exactly t
 version.
 
 ```bash
-git clone <repository-url>
-cd lean
+git clone https://github.com/riniga/learning-lean.git
+cd learning-lean
 elan show          # shows the toolchain selected by lean-toolchain
 lake build         # downloads the toolchain if needed, then builds and verifies
 ```
