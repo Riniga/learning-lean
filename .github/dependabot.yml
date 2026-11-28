@@ -1,0 +1,11 @@
+version: 2
+
+updates:
+  # GitHub Actions pinned in .github/workflows/ are a dependency supply chain. Lake
+  # dependencies (lean-toolchain, lake-manifest.json) are not supported by
+  # Dependabot — they are reviewed manually at the start of each MVP
+  # (docs/standards/dependencies.md, gap GAP-LAKEUPDATES).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

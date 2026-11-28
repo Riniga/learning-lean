@@ -1,0 +1,56 @@
+name: CI
+
+# Interim workflow: the language-neutral scans only. The Lean build gate (`Lean build`)
+# is added in MVP-001 phase 3 (docs/plans/MVP-001-hello-lean.plan.md, gap GAP-CI).
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  instruction-file-scan:
+    name: Instruction file scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      # Instruction files (AGENTS.md, CLAUDE.md) are scanned for suspicious/hidden
+      # Unicode — a known prompt-injection hiding technique. Bespoke script; no
+      # established off-the-shelf tool covers this specific case.
+      - name: Scan instruction files for hidden characters
+        run: python scripts/scan_instruction_files.py AGENTS.md CLAUDE.md
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install detect-secrets
+        run: python -m pip install detect-secrets
+
+      # Named, blocking check. detect-secrets-hook compares against .secrets.baseline
+      # (pass/fail against a baseline, not a raw file diff). git ls-files -z / xargs -0
+      # avoids relying on shell globbing for the full file list.
+      #
+      # .secrets.baseline stores forward-slash paths deliberately — on Windows it is
+      # written with backslashes by default; normalise to forward slashes after
+      # regenerating it locally, or CI's Linux runner won't match the baseline's entries.
+      - name: Secret scan
+        run: |
+          git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
