@@ -5,14 +5,14 @@ The tools required for local work, and what each is for. Installation:
 
 ## Required tools
 
-| Tool | Purpose | Status (2026-11-27) |
-|------|---------|---------------------|
+| Tool | Purpose | Status (verified 2026-11-28) |
+|------|---------|------------------------------|
 | Git | Version control | Installed (2.56.1) |
 | VS Code | Editor | Installed |
-| Lean 4 extension for VS Code (`leanprover`) | Infoview, interactive checking, setup guide | Not installed — MVP-001 |
-| Elan | Toolchain manager; installs the Lean version named in `lean-toolchain` | Not installed — MVP-001 |
-| Lean 4 | Compiler, kernel (proof checker), language server — comes with the toolchain | Via Elan |
-| Lake | Build system and package manager — comes with the toolchain | Via Elan |
+| Lean 4 extension for VS Code (`leanprover.lean4`) | Infoview, interactive checking, setup guide | Installed |
+| Elan | Toolchain manager; installs the Lean version named in `lean-toolchain` | 4.4.0 (via the extension's setup guide) |
+| Lean 4 | Compiler, kernel (proof checker), language server — comes with the toolchain | 4.36.0 via Elan |
+| Lake | Build system and package manager — comes with the toolchain | 5.0.0 (bundled with Lean 4.36.0) |
 
 No Python, Conda or Node environment is needed locally.
 

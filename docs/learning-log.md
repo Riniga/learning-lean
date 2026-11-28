@@ -10,18 +10,20 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
 
 | | |
 |---|---|
-| Fas | Initiering klar (2026-11-27) |
-| Aktiv MVP | [MVP-001 – Hello Lean](mvp/MVP-001-hello-lean.md), inte påbörjad. [Planen](plans/MVP-001-hello-lean.plan.md) väntar på granskning |
-| Utvecklingsmiljö | Inte verifierad. Git 2.56.1 och VS Code finns. Elan, Lean, Lake och VS Code-tillägget för Lean 4 saknas (kontrollerat 2026-11-27) |
-| Lean-version | Inte vald. Väljs och fixeras i `lean-toolchain` i MVP-001 |
+| Fas | MVP-001 fas 1 klar (2026-11-28). Nästa: fas 2 (lektion del 1 och Lake-projektet) |
+| Aktiv MVP | [MVP-001 – Hello Lean](mvp/MVP-001-hello-lean.md), pågår enligt [planen](plans/MVP-001-hello-lean.plan.md) |
+| Utvecklingsmiljö | Elan 4.4.0, Lean 4.36.0, Lake 5.0.0 och VS Code-tillägget `leanprover.lean4` är installerade. `lake exe` fungerar på den andra datorn, men är blockerat av AppLocker på den första |
+| Lean-version | Vald: `leanprover/lean4:v4.36.0`. Fixeras i `lean-toolchain` i fas 2 |
 | Mathlib-version | Ingen. Införs tidigast i MVP-006 |
 | Verifierade byggen | Inga än |
 
 ## Nästa steg
 
-- [ ] Granska och godkänn initieringen och planen för MVP-001.
-- [ ] Skapa feature-grenen `feature/mvp-001-hello-lean`.
-- [ ] Installera Elan och Lean-tillägget för VS Code efter godkännande (MVP-001, fas 1).
+- [x] Granska och godkänn initieringen och planen för MVP-001.
+- [x] Skapa feature-grenen `feature/mvp-001-hello-lean`.
+- [x] Installera Elan och Lean-tillägget för VS Code efter godkännande (MVP-001, fas 1).
+- [x] Testa grinden i scratch-projektet: `sorry`, `#guard`, `#print axioms` (TODO 1.5).
+- [x] Uppdatera `setup.md`, `environment.md` och `tools.md` till verifierat läge (TODO 1.6).
 - [ ] Skapa Lake-projektet och kör det första bygget.
 - [ ] Hello World, `#check`, `#eval` och Infoview.
 
@@ -36,7 +38,48 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
 - **Frågor:** …
 -->
 
-*Inga sessioner än.*
+### 2026-11-28 – MVP-001 (fas 1, TODO 1.5)
+
+- **Begrepp:** `sorry` är en platshållare som Lean godtar i stället för vilket bevis eller
+  värde som helst. Den ger bara en *varning*, så `lake build` lyckas ändå, och först
+  `lake build --wfail` gör varningen till ett fel. `#eval` visar ett värde och `#guard`
+  kontrollerar det (falskt ger fel). `#print axioms <namn>` visar vilka axiom en definition
+  vilar på (`sorry` syns som `sorryAx`), men fäller aldrig bygget själv. Det gör däremot
+  `#guard_msgs`, som jämför meddelandet med en förväntad text.
+  `!` är logiskt *inte* på `Bool`.
+- **Övningar:** Gissade rätt på alla steg innan körningen: `sorry` ger varning, `--wfail`
+  fäller bygget, en `#guard` som inte håller fäller bygget, `#print axioms` på ett namn som
+  inte finns ger fel, och `#guard_msgs` fångar meddelandet och ger mismatch när det ändras.
+  Skrev `def hello := !sorry` (med `!`), vilket gjorde `hello` till en `Bool` och gav ett
+  extra `Type mismatch`.
+- **Verifiering:** Körde själv `lake build` och `lake build --wfail` i `D:\scratch\probe`.
+  Claude körde om varje fall med `lean <fil>`. Utskrifterna finns i planen (§0, TODO 1.5).
+- **Frågor:** Trodde först att `sorry` var en typ. Det är det inte: `sorry` är ett saknat
+  *värde* som får den typ som förväntas (`def b : String := sorry` har typen `String`).
+  `#eval b` ger `Aborting evaluation since the expression depends on the 'sorry' axiom`.
+- **Synpunkt på upplägget:** Det var för tidigt att testa `sorry`, `#guard` och
+  `#print axioms` innan `def` och `#eval` var genomgångna ("inslängd på sidan 79").
+  Från och med nu kontrollerar Claude verktyg och infrastruktur själv, och övningar ges
+  bara på begrepp som en lektion redan har gått igenom.
+
+### 2026-11-28 – MVP-001 (fas 1, TODO 1.4)
+
+- **Begrepp:** Elan laddar ner den Lean-version som `lean-toolchain` anger vid första
+  användningen. Ett Lake-paket har `lean_lib` (bibliotek, rotmodul = namnet) och
+  `lean_exe` (program, `root` = modulen med `main`). Modulnamn motsvarar filsökvägar
+  (`Probe.Basic` → `Probe/Basic.lean`). Importer är transitiva. `s!"…{x}…"` är
+  stränginterpolation. Lean härleder typen i `def hello := "world"` till `String`.
+  `defaultTargets` styr vad `lake build` bygger, och `lake exe <namn>` väljer vilket program
+  som körs.
+- **Övningar:** Tolkade den genererade `lakefile.toml` själv. Rätt om `lean_lib`, `root`
+  och typen på `hello`. Blandade först ihop paket-, bibliotek- och programnamnen
+  (`probe`/`Probe`) och vad `defaultTargets` gör.
+- **Verifiering:** I `D:\scratch\probe`: `lake new probe .toml`, `lake build` (lyckades),
+  `lake exe probe` → `Hello, world!`. `lake build` i repot ger `no configuration file`,
+  vilket är väntat eftersom Lake-projektet skapas i fas 2.
+- **Frågor:** Hur kan `defaultTargets` hålla övningar med `sorry` utanför grinden? Svarade
+  själv (efter ledtråd): `defaultTargets = ["LearningLean"]`, så `lake build` bygger inte
+  `Exercises`.
 
 ## Beslut och hinder
 
@@ -59,3 +102,5 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
   är pushad med en enda ren commit. Arbetet med MVP-001 fortsätter på
   `feature/mvp-001-hello-lean`, även från en annan dator. Där behöver Elan och Lean
   4.36.0 installeras, och det är värt att pröva om `lake exe` fungerar (AppLocker-hindret).
+- 2026-11-28: På den andra datorn fungerar `lake exe` (`Hello, world!`), så AppLocker-hindret
+  gäller bara den första datorn. AC 5 verifieras på den andra datorn.

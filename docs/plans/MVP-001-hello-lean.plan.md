@@ -79,6 +79,41 @@ Consequences for the plan:
   `lean --run` / `#eval main` instead of a compiled exe, or build on a machine without
   the policy).
 
+*TODO 1.4 — completed on the second development machine (2026-11-28):*
+
+- Elan 4.4.0; the first `lake build` downloaded `lean-4.36.0-windows.tar.zst` (587 MiB).
+  `elan show` → `leanprover/lean4:v4.36.0`; `lean --version`/`lake --version` identical to
+  the first machine. `code --list-extensions` lists `leanprover.lean4`.
+- `lake build` in the repository before phase 2 fails as expected: `no configuration file
+  with a supported extension` (no `lakefile.toml` yet).
+- `lake new probe .toml` in `D:\scratch` generated the same layout as above:
+  `lakefile.toml` (`name = "probe"`, `version = "0.1.0"`, `defaultTargets = ["probe"]`,
+  `[[lean_lib]] name = "Probe"`, `[[lean_exe]] name = "probe"`, `root = "Main"`),
+  `lean-toolchain` (`leanprover/lean4:v4.36.0`), `Main.lean`, `Probe.lean`,
+  `Probe/Basic.lean`.
+- `lake build` → `.lake/build/bin/probe.exe` built. `lake exe probe` → `Hello, world!`
+  (with an added `#check hello` the build also logged `hello : String`).
+- **The AppLocker blocker does not apply on this machine:** locally built executables run.
+  AC 5 (`lake exe hello`) is verifiable here; on the first machine it remains blocked.
+
+*TODO 1.5 — results (2026-11-28, Lean 4.36.0, second machine).* Learner ran `lake build`
+in `D:\scratch\probe`; Claude reproduced each case with `lean <file>` in its own scratch
+directory:
+
+- (a) `theorem tmp : 1 = 1 := sorry` → ``warning: declaration uses `sorry` ``; **plain
+  `lake build` succeeds** (`lean` exit 0). `lake build --wfail` → fails. So the gate
+  needs `--wfail` (or an equivalent option); `sorry` alone is not an error.
+- (b) `#guard double 2 = 5` → ``error: Expression decide (double 2 = 5) did not evaluate
+  to `true` ``; build fails. A `#guard` on a declaration that uses `sorry` → `error: cannot
+  evaluate code because 'hello' uses 'sorry' and/or contains errors`.
+- (c) `#print axioms double` (axiom-free `def`) → `'double' does not depend on any
+  axioms`; with `sorry` → `'tmp' depends on axioms: [sorryAx]`. `#print axioms` alone only
+  logs info and never fails a build; `#print axioms` without a name → ``Unknown constant
+  `axioms` ``. Asserting it works:
+  `/-- info: 'hello' does not depend on any axioms -/ #guard_msgs in #print axioms hello`
+  → no output, exit 0; after `def hello : String := sorry` → ``error: ❌️ Docstring on
+  `#guard_msgs` does not match generated message`` with a `-`/`+` diff; build fails.
+
 **Still to investigate — in phase 1, against the installed versions, before relying on
 them** (this plan states the expected behaviour; each item gets a "Result:" line):
 
@@ -168,18 +203,26 @@ moment it is done. Commands the learner should run themself for learning value a
       on first use). `lake.exe` is on PATH under `%USERPROFILE%\.elan\bin`. Harmless
       warning before the first toolchain exists: `could not canonicalize path:
       '...\.elan\toolchains'`. Learner confirmed: Elan, not Conda.
-- [ ] 1.4 *(in progress — paused 2026-11-27)* In a scratch directory **outside the repository**, create a throwaway project
+- [x] 1.4 In a scratch directory **outside the repository**, create a throwaway project
       with `lake new` (TOML config) on the chosen version; build and run it. Record the
       generated `lakefile.toml` and the keys for `lean_lib`, `lean_exe`, `defaultTargets`.
       — *verify:* `lake build` and `lake exe <name>` succeed there; findings in §0.
-- [ ] 1.5 In the same scratch project, confirm: (a) the warnings-as-errors mechanism — a
+      Result (2026-11-28, second machine): `lake build` and `lake exe probe` →
+      `Hello, world!` succeed. On the first machine `lake exe` is blocked (AppLocker).
+- [x] 1.5 In the same scratch project, confirm: (a) the warnings-as-errors mechanism — a
       `sorry` makes the build fail; (b) a failing `#guard` fails the build; (c) the output
       of `#print axioms` for an axiom-free `def`, and that `#guard_msgs` can assert it. —
       *verify:* the commands and their actual output recorded in §0.
-- [ ] 1.6 Update `setup.md`, `environment.md` and `tools.md` to the commands actually run
+      Result (2026-11-28): (a) only with `lake build --wfail`; (b) yes; (c) yes. See §0.
+- [x] 1.6 Update `setup.md`, `environment.md` and `tools.md` to the commands actually run
       and the versions installed; remove their "planned" notes; first learning-log entry
       (versions, `elan show` output). — *verify:* every command in those files was run in
       1.2–1.5.
+      Result (2026-11-28): rewritten. In addition, Claude ran `elan toolchain list`,
+      `lake env lean <file>`, `lake clean` and `lake --help` in the scratch project (all
+      exit 0). Exceptions, marked as such in the text: the manual Elan installer (link only,
+      not used), `lake exe hello` (exists from phase 4), `elan toolchain uninstall` (not
+      yet needed).
 
 *Commit:* `Document verified Lean toolchain setup`
 
