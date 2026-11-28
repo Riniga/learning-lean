@@ -55,3 +55,7 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
   det borttagna materialet inte finns i någon commit. Python-jobben i `ci.yml` togs bort
   redan nu, och kvar finns bara instruktionsfil- och hemlighetsskanningen. Lean-bygget
   läggs till i fas 3.
+- 2026-11-28: Det publika repot är skapat: <https://github.com/riniga/learning-lean>. `main`
+  är pushad med en enda ren commit. Arbetet med MVP-001 fortsätter på
+  `feature/mvp-001-hello-lean`, även från en annan dator. Där behöver Elan och Lean
+  4.36.0 installeras, och det är värt att pröva om `lake exe` fungerar (AppLocker-hindret).

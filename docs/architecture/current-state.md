@@ -43,7 +43,8 @@ and `#guard` checks per MVP, and the axiom profile of key theorems.
 ## CI
 
 Not functional — `.github/workflows/ci.yml` is the template's Python pipeline; replaced in
-MVP-001. No remote repository yet.
+MVP-001. Remote: <https://github.com/riniga/learning-lean> (public, created 2026-11-28);
+branch protection not yet applied.
 
 ## Quality controls and known gaps
 

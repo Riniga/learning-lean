@@ -235,10 +235,15 @@ the verified build.
       methodology text and the compliance record were removed; the project's own decisions
       and known gaps now live in `docs/development/quality-controls.md`. The local git history
       is re-initialized so the removed material is not in any commit (learning log).
-- [ ] 3.5 **Hosting (maintainer creates, Claude asks):** ask the maintainer to create a
+- [x] 3.5 **Hosting (maintainer creates, Claude asks):** ask the maintainer to create a
       **public** repository under <https://github.com/riniga/>, proposing a name and a
       description; then, with approval, add it as `origin` and push the branch. —
       *verify:* `git remote -v` shows the new URL; the branch is visible on GitHub.
+      *Result (2026-11-28):* <https://github.com/riniga/learning-lean>, public. Git history
+      re-initialized first (TODO 3.4); the maintainer pushed `main` (`e53afca` "Initialize
+      Learning Lean project") directly as the first commit. `git remote -v` shows
+      `origin https://github.com/riniga/learning-lean.git`; `git ls-remote origin` shows
+      `refs/heads/main` at `e53afca`. MVP-001 continues on `feature/mvp-001-hello-lean`.
 - [ ] 3.6 Open a pull request from the feature branch and let CI run. — *verify:* the three
       jobs (`Instruction file scan`, `Secret scan`, `Lean build`) are green on GitHub
       (AC 9).
