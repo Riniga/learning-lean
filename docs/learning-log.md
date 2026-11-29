@@ -10,7 +10,7 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
 
 | | |
 |---|---|
-| Fas | MVP-001 fas 2 klar (2026-11-29), commit väntar på godkännande. Nästa: fas 3 (CI) |
+| Fas | MVP-001 fas 2 klar och committad (`ff4c069`, 2026-11-29). [PR #1](https://github.com/Riniga/learning-lean/pull/1) är öppen, och CI är grönt men kör bara skanningarna, inte `lake build`. Nästa: fas 3, TODO 3.1 (hur CI installerar Lean) |
 | Aktiv MVP | [MVP-001 – Hello Lean](mvp/MVP-001-hello-lean.md), pågår enligt [planen](plans/MVP-001-hello-lean.plan.md) |
 | Utvecklingsmiljö | Elan 4.4.0, Lean 4.36.0, Lake 5.0.0 och VS Code-tillägget `leanprover.lean4` är installerade. `lake exe` fungerar på den andra datorn, men är blockerat av AppLocker på den första |
 | Lean-version | `leanprover/lean4:v4.36.0`, fixerad i `lean-toolchain` |
@@ -25,7 +25,8 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
 - [x] Testa grinden i scratch-projektet: `sorry`, `#guard`, `#print axioms` (TODO 1.5).
 - [x] Uppdatera `setup.md`, `environment.md` och `tools.md` till verifierat läge (TODO 1.6).
 - [x] Skapa Lake-projektet och kör det första bygget (fas 2).
-- [ ] Granska diffen och godkänn commiten för fas 2.
+- [x] Granska diffen och committa fas 2. PR #1 mot `main` är öppen, och den ska inte slås
+      ihop förrän Lean-bygget körs i CI (fas 3).
 - [ ] CI för Lean (fas 3).
 - [ ] Hello World, `#check`, `#eval` och Infoview (fas 4).
 
