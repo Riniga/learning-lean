@@ -10,12 +10,12 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
 
 | | |
 |---|---|
-| Fas | MVP-001 fas 1 klar (2026-11-28). Nästa: fas 2 (lektion del 1 och Lake-projektet) |
+| Fas | MVP-001 fas 2 klar (2026-11-29), commit väntar på godkännande. Nästa: fas 3 (CI) |
 | Aktiv MVP | [MVP-001 – Hello Lean](mvp/MVP-001-hello-lean.md), pågår enligt [planen](plans/MVP-001-hello-lean.plan.md) |
 | Utvecklingsmiljö | Elan 4.4.0, Lean 4.36.0, Lake 5.0.0 och VS Code-tillägget `leanprover.lean4` är installerade. `lake exe` fungerar på den andra datorn, men är blockerat av AppLocker på den första |
-| Lean-version | Vald: `leanprover/lean4:v4.36.0`. Fixeras i `lean-toolchain` i fas 2 |
+| Lean-version | `leanprover/lean4:v4.36.0`, fixerad i `lean-toolchain` |
 | Mathlib-version | Ingen. Införs tidigast i MVP-006 |
-| Verifierade byggen | Inga än |
+| Verifierade byggen | `lake build` grönt med skelettet (2 moduler, ingen kod än), 2026-11-29 |
 
 ## Nästa steg
 
@@ -24,8 +24,10 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
 - [x] Installera Elan och Lean-tillägget för VS Code efter godkännande (MVP-001, fas 1).
 - [x] Testa grinden i scratch-projektet: `sorry`, `#guard`, `#print axioms` (TODO 1.5).
 - [x] Uppdatera `setup.md`, `environment.md` och `tools.md` till verifierat läge (TODO 1.6).
-- [ ] Skapa Lake-projektet och kör det första bygget.
-- [ ] Hello World, `#check`, `#eval` och Infoview.
+- [x] Skapa Lake-projektet och kör det första bygget (fas 2).
+- [ ] Granska diffen och godkänn commiten för fas 2.
+- [ ] CI för Lean (fas 3).
+- [ ] Hello World, `#check`, `#eval` och Infoview (fas 4).
 
 ## Lärandelogg
 
@@ -37,6 +39,36 @@ Uppdatera den efter varje session och i samma commit som det arbete den beskrive
 - **Verifiering:** vilka kommandon som kördes och vad de gav
 - **Frågor:** …
 -->
+
+### 2026-11-29 – MVP-001 (fas 2)
+
+- **Begrepp:** Lektionens del 1: Elan och `lean-toolchain`, Lake-paket, `lean_lib` och
+  `lean_exe`, modul = fil, rotmodulen och importer, `defaultTargets` och byggrinden.
+  Ett bibliotek är rotmodulen plus allt den importerar. En fil som inte importeras byggs
+  inte och kontrolleras alltså inte, hur `defaultTargets` än ser ut.
+  `leanOptions = { warningAsError = true }` på ett `lean_lib` gör varningar till fel i
+  just det biblioteket. Toolchains ligger i `%USERPROFILE%\.elan`, och byggresultat och
+  beroenden ligger i projektets `.lake\`. Det är ingen virtuell miljö i conda-mening, men
+  allt finns på två avgränsade platser.
+- **Beslut:** Byggrinden är `warningAsError` i `lakefile.toml` och inte flaggan
+  `--wfail`. Då är lokalt bygge och CI samma sak.
+- **Övningar:** Kontrollfrågorna. Fråga 1 (Elan laddar ner toolchain) och fråga 4 (vad
+  `--wfail` bara i CI betyder) rätt. Fråga 2: rätt att bygget inte fälls, men skälet är
+  importen och inte `defaultTargets`. Fråga 3: `lake build Exercises` lyckas med en
+  varning, eftersom `Exercises` inte har `warningAsError`.
+  Gissade rätt i grind-demonstrationen: fel i `lake build`, grönt för `Exercises`
+  (som inte importerar `Basic`), grönt efter att raden tagits bort.
+- **Verifiering (AC 4):** `elan show` → `leanprover/lean4:v4.36.0 (overridden by …
+  lean-toolchain)`. Själv: `lake build` → `Build completed successfully (6 jobs).` och
+  `git status` utan `.lake/`. Med `theorem tmp : 1 = 1 := sorry` i `Basic.lean` (Claudes
+  körning) blev det ``error: LearningLean/Mvp001/Basic.lean:6:8: declaration uses `sorry` ``
+  och `error: build failed`. Efter att raden tagits bort: `Build completed successfully`.
+- **Frågor:** Går det att få en virtuell miljö som i conda? (Besvarat ovan. En
+  devcontainer eller WSL vore ett eget miljöbeslut.) En körning blev oväntat grön eftersom
+  vi båda ändrade `Basic.lean` samtidigt. Lärdom: Lake bygger bara om när filens innehåll
+  har ändrats, och ett bygge säger bara något om filen som den ser ut på disk just då.
+  Öppen fråga till fas 4: täcks programmet `hello` av grinden, när inställningen sitter
+  på biblioteket?
 
 ### 2026-11-28 – MVP-001 (fas 1, TODO 1.5)
 

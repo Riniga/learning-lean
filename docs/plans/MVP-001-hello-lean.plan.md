@@ -231,28 +231,58 @@ moment it is done. Commands the learner should run themself for learning value a
 *Learning goal:* LG1–2 — the package structure, building, and why `sorry` is forbidden in
 the verified build.
 
-- [ ] 2.1 Write lesson part 1 in `docs/lessons/MVP-001-hello-lean.md` (Swedish): Elan and
+- [x] 2.1 Write lesson part 1 in `docs/lessons/MVP-001-hello-lean.md` (Swedish): Elan and
       `lean-toolchain`, Lake and `lakefile.toml`, library vs. executable, the default build
       vs. `Exercises`, the build gate. — *verify:* the learner has read it and asked/
       answered control questions.
-- [ ] 2.2 Create `lean-toolchain` with the release chosen in 1.1. — *verify:* `elan show`
+      Result (2026-11-29): written and read; the learner answered the four control
+      questions (Q1 and Q4 right; Q2 and Q3 partly — corrected in the session, see the
+      learning log). **Gate decision (learner):** `leanOptions = { warningAsError = true }`
+      on the `LearningLean` library rather than `lake build --wfail`. Claude verified it in
+      a scratch project (Lean 4.36.0): `sorry` in the library with the option →
+      ``error: … declaration uses `sorry` `` and `build failed`; `sorry` in a library
+      without it → warning, `Build completed successfully`.
+- [x] 2.2 Create `lean-toolchain` with the release chosen in 1.1. — *verify:* `elan show`
       in the repository root reports that toolchain.
-- [ ] 2.3 Create `lakefile.toml`: package `LearningLean`; `lean_lib LearningLean`
+      Result (2026-11-29): `elan show` → `leanprover/lean4:v4.36.0 (overridden by
+      '…\learning-lean\lean-toolchain')`.
+- [x] 2.3 Create `lakefile.toml`: package `LearningLean`; `lean_lib LearningLean`
       (default target); `lean_lib Exercises` (not a default target); the
       warnings-as-errors mechanism from 1.5. No executable yet (phase 4). — *verify:*
       file reviewed against the keys recorded in 1.4.
-- [ ] 2.4 Create `LearningLean.lean` and `LearningLean/Mvp001/Basic.lean` with only a module
+      Result (2026-11-29): keys as in 1.4 plus `leanOptions` (decision in 2.1). Note:
+      `import` must come before the module docstring in `LearningLean.lean`. A copy of
+      the skeleton in Claude's scratch directory: `lake build` → `Build completed
+      successfully (6 jobs)`, no warnings; `lake build Exercises` → success (4 jobs).
+- [x] 2.4 Create `LearningLean.lean` and `LearningLean/Mvp001/Basic.lean` with only a module
       docstring, and `Exercises.lean` likewise. — *verify:* **(learner)** `lake build`
       succeeds with no warnings.
-- [ ] 2.5 Confirm `.lake/` is git-ignored. — *verify:* after the build, `git status` does
+      Result (2026-11-29, learner): `lake build` → `Build completed successfully (6 jobs).`,
+      no warnings.
+- [x] 2.5 Confirm `.lake/` is git-ignored. — *verify:* after the build, `git status` does
       not list `.lake/`.
-- [ ] 2.6 Gate demonstration: add a temporary `theorem tmp : 1 = 1 := sorry` to
+      Result (2026-11-29, learner): `git status` lists no `.lake/`. New untracked
+      `lake-manifest.json` (empty `packages`), to be committed.
+- [x] 2.6 Gate demonstration: add a temporary `theorem tmp : 1 = 1 := sorry` to
       `Basic.lean`. — *verify:* **(learner)** `lake build` fails and names the `sorry`;
       revert; `lake build` green again. Output recorded in the learning log (AC 4).
-- [ ] 2.7 Update `overview.md`, `current-state.md` (structure, toolchain version) and
+      Result (2026-11-29): the learner ran it (build failed, `lake build Exercises`
+      green, green after revert). Claude re-ran it for the exact output:
+      ``error: LearningLean/Mvp001/Basic.lean:6:8: declaration uses `sorry` ``,
+      `Some required targets logged failures: - LearningLean.Mvp001.Basic`,
+      `error: build failed` (exit 1); after revert `✔ Built LearningLean.Mvp001.Basic`,
+      `Build completed successfully (6 jobs).` (exit 0). One earlier green run with the
+      `sorry` on disk turned out to be the learner and Claude editing the file at the same
+      time (the file was reverted between Claude's `cat` and `lake build`), not a gate
+      failure.
+- [x] 2.7 Update `overview.md`, `current-state.md` (structure, toolchain version) and
       `testing.md` (the confirmed gate mechanism). If the verified keys or layout differ
       from ADR-002, write a superseding ADR instead of editing it. — *verify:* docs match
       `lakefile.toml` and the repository tree.
+      Result (2026-11-29): updated. Layout and keys match ADR-002 (it leaves the mechanism
+      open), so no superseding ADR. New open question for phase 4: the option is set on the
+      library, so check whether the `hello` executable's root module is covered by the
+      gate.
 
 *Commit:* `Add Lake project skeleton with warnings-as-errors build gate`
 

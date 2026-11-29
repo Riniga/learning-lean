@@ -55,12 +55,16 @@ None.
 
 ### Development Environment
 
-Git and VS Code are installed. **Elan, Lean, Lake and the VS Code Lean 4 extension are not
-installed** (checked 2026-11-27). No Lean version is chosen yet.
+Git, VS Code with the Lean 4 extension, Elan 4.4.0 and the toolchain
+`leanprover/lean4:v4.36.0` (Lake 5.0.0) — verified in MVP-001 phase 1
+([`setup.md`](../development/setup.md)).
 
 ### Build
 
-None yet. Planned: Lake ([ADR-001](decisions/ADR-001-use-lean-4-with-elan-and-lake.md)).
+Lake ([ADR-001](decisions/ADR-001-use-lean-4-with-elan-and-lake.md)), configured in
+`lakefile.toml`: library `LearningLean` (the default target, with the Lean option
+`warningAsError = true`, so a plain `lake build` fails on `sorry`) and library `Exercises`
+(not a default target).
 
 ### AI Assistants
 
@@ -76,7 +80,7 @@ Planned — [`docs/development/setup.md`](../development/setup.md), verified in 
 
 ### Running Tests
 
-Planned — `lake build` is the verification gate
+`lake build` is the verification gate
 ([`docs/standards/testing.md`](../standards/testing.md)).
 
 ### Development Workflow
@@ -112,13 +116,16 @@ None — nothing is deployed.
 
 ## Planned Evolution of the Workspace
 
-*Planned, not implemented.* MVP-001 creates:
+MVP-001 creates the following. The first five lines exist since phase 2 (as skeletons);
+the rest is planned:
 
 ```text
-lean-toolchain            exact stable Lean release
-lakefile.toml             package LearningLean: lib LearningLean (default),
-                          lib Exercises (not default), exe hello
+lean-toolchain            leanprover/lean4:v4.36.0
+lake-manifest.json        locked dependencies (none yet)
+lakefile.toml             package LearningLean: lib LearningLean (default,
+                          warningAsError), lib Exercises (not default); exe hello (phase 4)
 LearningLean.lean         root module importing every verified module
+Exercises.lean            root module of the exercises library
 LearningLean/Mvp001/      Hello World, #check/#eval examples, first verified checks
 Exercises/Mvp001/         introductory exercise(s)
 docs/lessons/MVP-001-hello-lean.md
@@ -131,9 +138,11 @@ toolchain follows Mathlib's.
 
 ## Open Questions and Areas Not Yet Implemented
 
-- Which Lean release to pin — decided in MVP-001 (latest stable at that time).
-- Exact `lakefile.toml` keys and the warnings-as-errors mechanism — verified against the
-  installed Lake in MVP-001.
+- Which Lean release to pin — decided in MVP-001: `v4.36.0`.
+- `lakefile.toml` keys and the warnings-as-errors mechanism — verified in MVP-001 phase 2
+  (`leanOptions = { warningAsError = true }` on the `LearningLean` library).
+- Whether the `hello` executable's root module is covered by the gate — to check in
+  MVP-001 phase 4 (the option is set on the library, not on the executable).
 - CI approach: `leanprover/lean-action` vs. a plain Elan install step — decided in MVP-001.
 - GitHub hosting: decided 2026-11-27 — a **public** repository under the `riniga` account
   (<https://github.com/riniga/>); name and description are chosen in MVP-001 phase 3,
