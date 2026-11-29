@@ -15,9 +15,14 @@ than any test. Executable checks complement proofs for programs.
 - `lake build` builds and checks every module in the default targets (the `LearningLean`
   library and the executables). **It must pass with no errors and no warnings.**
 - Warnings are treated as errors, because the warning `declaration uses 'sorry'` is how
-  Lean reports an unfinished proof. The exact mechanism (e.g. `lake build --wfail`, or a
-  Lean option in `lakefile.toml`) is verified against the installed Lake version in
-  MVP-001 and recorded here.
+  Lean reports an unfinished proof. **Mechanism:** the Lean option `warningAsError` set on
+  the verified library in `lakefile.toml`
+  (`[[lean_lib]] name = "LearningLean"`, `leanOptions = { warningAsError = true }`), so a
+  plain `lake build` is the gate — locally and in CI, with no flag to remember. Verified
+  in MVP-001 (Lean 4.36.0): a `sorry` in `LearningLean/` gives
+  ``error: … declaration uses `sorry` `` and `build failed`. The `Exercises` library does
+  not set the option, so `sorry` there stays a warning. (`lake build --wfail` would also
+  work, but only when the flag is passed.)
 - Run the full build before proposing a commit. CI runs the same build on every pull
   request.
 - `Exercises/` is **not** part of the default build (ADR-002). A single exercise file is

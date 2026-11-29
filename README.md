@@ -44,7 +44,7 @@ done:
 
 ```bash
 # one-time: install Elan + the VS Code Lean 4 extension (docs/development/setup.md)
-git clone <repository-url> && cd lean
+git clone https://github.com/riniga/learning-lean.git && cd learning-lean
 lake build          # downloads the pinned Lean version via Elan, then builds and verifies
 lake exe hello      # runs Hello World
 ```

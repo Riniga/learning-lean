@@ -1,0 +1,14 @@
+name = "LearningLean"
+version = "0.1.0"
+defaultTargets = ["LearningLean"]
+
+# The verified library. `warningAsError` turns every warning, including
+# "declaration uses `sorry`", into an error, so plain `lake build` is the gate.
+[[lean_lib]]
+name = "LearningLean"
+leanOptions = { warningAsError = true }
+
+# Exercises may contain `sorry` while being worked on. Not a default target:
+# build explicitly with `lake build Exercises`.
+[[lean_lib]]
+name = "Exercises"

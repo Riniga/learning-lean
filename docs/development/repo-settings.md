@@ -4,11 +4,11 @@ Some controls are **GitHub repository settings**, not files in the repo. They ca
 committed — the owner applies them in the GitHub UI (or via `gh api`). This is the
 checklist.
 
-> **Status: not yet applied.** The repository has no remote yet (checked 2026-11-28).
-> Decided 2026-11-27: it becomes a **public** repository under <https://github.com/riniga/>,
-> created by the maintainer in MVP-001 phase 3. Apply this checklist right after, and record
-> the date and ruleset id here. Each setting is tracked as a known gap in
-> [`quality-controls.md`](quality-controls.md#known-gaps) until applied
+> **Status: repository created, settings not yet applied.** Public repository
+> <https://github.com/riniga/learning-lean>, created by the maintainer 2026-11-28 (first push:
+> `main` at `e53afca`). Apply this checklist, and record the date and ruleset id here. Each
+> setting is tracked as a known gap in [`quality-controls.md`](quality-controls.md#known-gaps)
+> until applied
 > (`GAP-BRANCHPROTECT`, `GAP-DEPSEC`).
 
 ---
@@ -60,7 +60,10 @@ the same ruleset, never a self-merge.
 
 - [x] Confirmed that all content may be public (MVP-001 TODO 3.4) — organization-specific
       material removed 2026-11-28.
-- [ ] Public repository created under `riniga`; name and description recorded here.
+- [x] Public repository created under `riniga` (2026-11-28):
+      - **Name:** `learning-lean` — <https://github.com/riniga/learning-lean>
+      - **Description:** "Learning Lean 4 step by step: functional programming, theorem
+        proving and Mathlib, with Lean as the verifier. A tutor-guided learning project."
 - [ ] Ruleset on `main` per section 1 — record ruleset id and date here.
 - [ ] Bypass list confirmed empty.
 - [ ] CI jobs added as required status checks (after their first run).

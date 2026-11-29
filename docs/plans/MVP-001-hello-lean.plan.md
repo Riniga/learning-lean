@@ -79,6 +79,41 @@ Consequences for the plan:
   `lean --run` / `#eval main` instead of a compiled exe, or build on a machine without
   the policy).
 
+*TODO 1.4 — completed on the second development machine (2026-11-28):*
+
+- Elan 4.4.0; the first `lake build` downloaded `lean-4.36.0-windows.tar.zst` (587 MiB).
+  `elan show` → `leanprover/lean4:v4.36.0`; `lean --version`/`lake --version` identical to
+  the first machine. `code --list-extensions` lists `leanprover.lean4`.
+- `lake build` in the repository before phase 2 fails as expected: `no configuration file
+  with a supported extension` (no `lakefile.toml` yet).
+- `lake new probe .toml` in `D:\scratch` generated the same layout as above:
+  `lakefile.toml` (`name = "probe"`, `version = "0.1.0"`, `defaultTargets = ["probe"]`,
+  `[[lean_lib]] name = "Probe"`, `[[lean_exe]] name = "probe"`, `root = "Main"`),
+  `lean-toolchain` (`leanprover/lean4:v4.36.0`), `Main.lean`, `Probe.lean`,
+  `Probe/Basic.lean`.
+- `lake build` → `.lake/build/bin/probe.exe` built. `lake exe probe` → `Hello, world!`
+  (with an added `#check hello` the build also logged `hello : String`).
+- **The AppLocker blocker does not apply on this machine:** locally built executables run.
+  AC 5 (`lake exe hello`) is verifiable here; on the first machine it remains blocked.
+
+*TODO 1.5 — results (2026-11-28, Lean 4.36.0, second machine).* Learner ran `lake build`
+in `D:\scratch\probe`; Claude reproduced each case with `lean <file>` in its own scratch
+directory:
+
+- (a) `theorem tmp : 1 = 1 := sorry` → ``warning: declaration uses `sorry` ``; **plain
+  `lake build` succeeds** (`lean` exit 0). `lake build --wfail` → fails. So the gate
+  needs `--wfail` (or an equivalent option); `sorry` alone is not an error.
+- (b) `#guard double 2 = 5` → ``error: Expression decide (double 2 = 5) did not evaluate
+  to `true` ``; build fails. A `#guard` on a declaration that uses `sorry` → `error: cannot
+  evaluate code because 'hello' uses 'sorry' and/or contains errors`.
+- (c) `#print axioms double` (axiom-free `def`) → `'double' does not depend on any
+  axioms`; with `sorry` → `'tmp' depends on axioms: [sorryAx]`. `#print axioms` alone only
+  logs info and never fails a build; `#print axioms` without a name → ``Unknown constant
+  `axioms` ``. Asserting it works:
+  `/-- info: 'hello' does not depend on any axioms -/ #guard_msgs in #print axioms hello`
+  → no output, exit 0; after `def hello : String := sorry` → ``error: ❌️ Docstring on
+  `#guard_msgs` does not match generated message`` with a `-`/`+` diff; build fails.
+
 **Still to investigate — in phase 1, against the installed versions, before relying on
 them** (this plan states the expected behaviour; each item gets a "Result:" line):
 
@@ -168,18 +203,26 @@ moment it is done. Commands the learner should run themself for learning value a
       on first use). `lake.exe` is on PATH under `%USERPROFILE%\.elan\bin`. Harmless
       warning before the first toolchain exists: `could not canonicalize path:
       '...\.elan\toolchains'`. Learner confirmed: Elan, not Conda.
-- [ ] 1.4 *(in progress — paused 2026-11-27)* In a scratch directory **outside the repository**, create a throwaway project
+- [x] 1.4 In a scratch directory **outside the repository**, create a throwaway project
       with `lake new` (TOML config) on the chosen version; build and run it. Record the
       generated `lakefile.toml` and the keys for `lean_lib`, `lean_exe`, `defaultTargets`.
       — *verify:* `lake build` and `lake exe <name>` succeed there; findings in §0.
-- [ ] 1.5 In the same scratch project, confirm: (a) the warnings-as-errors mechanism — a
+      Result (2026-11-28, second machine): `lake build` and `lake exe probe` →
+      `Hello, world!` succeed. On the first machine `lake exe` is blocked (AppLocker).
+- [x] 1.5 In the same scratch project, confirm: (a) the warnings-as-errors mechanism — a
       `sorry` makes the build fail; (b) a failing `#guard` fails the build; (c) the output
       of `#print axioms` for an axiom-free `def`, and that `#guard_msgs` can assert it. —
       *verify:* the commands and their actual output recorded in §0.
-- [ ] 1.6 Update `setup.md`, `environment.md` and `tools.md` to the commands actually run
+      Result (2026-11-28): (a) only with `lake build --wfail`; (b) yes; (c) yes. See §0.
+- [x] 1.6 Update `setup.md`, `environment.md` and `tools.md` to the commands actually run
       and the versions installed; remove their "planned" notes; first learning-log entry
       (versions, `elan show` output). — *verify:* every command in those files was run in
       1.2–1.5.
+      Result (2026-11-28): rewritten. In addition, Claude ran `elan toolchain list`,
+      `lake env lean <file>`, `lake clean` and `lake --help` in the scratch project (all
+      exit 0). Exceptions, marked as such in the text: the manual Elan installer (link only,
+      not used), `lake exe hello` (exists from phase 4), `elan toolchain uninstall` (not
+      yet needed).
 
 *Commit:* `Document verified Lean toolchain setup`
 
@@ -188,28 +231,58 @@ moment it is done. Commands the learner should run themself for learning value a
 *Learning goal:* LG1–2 — the package structure, building, and why `sorry` is forbidden in
 the verified build.
 
-- [ ] 2.1 Write lesson part 1 in `docs/lessons/MVP-001-hello-lean.md` (Swedish): Elan and
+- [x] 2.1 Write lesson part 1 in `docs/lessons/MVP-001-hello-lean.md` (Swedish): Elan and
       `lean-toolchain`, Lake and `lakefile.toml`, library vs. executable, the default build
       vs. `Exercises`, the build gate. — *verify:* the learner has read it and asked/
       answered control questions.
-- [ ] 2.2 Create `lean-toolchain` with the release chosen in 1.1. — *verify:* `elan show`
+      Result (2026-11-29): written and read; the learner answered the four control
+      questions (Q1 and Q4 right; Q2 and Q3 partly — corrected in the session, see the
+      learning log). **Gate decision (learner):** `leanOptions = { warningAsError = true }`
+      on the `LearningLean` library rather than `lake build --wfail`. Claude verified it in
+      a scratch project (Lean 4.36.0): `sorry` in the library with the option →
+      ``error: … declaration uses `sorry` `` and `build failed`; `sorry` in a library
+      without it → warning, `Build completed successfully`.
+- [x] 2.2 Create `lean-toolchain` with the release chosen in 1.1. — *verify:* `elan show`
       in the repository root reports that toolchain.
-- [ ] 2.3 Create `lakefile.toml`: package `LearningLean`; `lean_lib LearningLean`
+      Result (2026-11-29): `elan show` → `leanprover/lean4:v4.36.0 (overridden by
+      '…\learning-lean\lean-toolchain')`.
+- [x] 2.3 Create `lakefile.toml`: package `LearningLean`; `lean_lib LearningLean`
       (default target); `lean_lib Exercises` (not a default target); the
       warnings-as-errors mechanism from 1.5. No executable yet (phase 4). — *verify:*
       file reviewed against the keys recorded in 1.4.
-- [ ] 2.4 Create `LearningLean.lean` and `LearningLean/Mvp001/Basic.lean` with only a module
+      Result (2026-11-29): keys as in 1.4 plus `leanOptions` (decision in 2.1). Note:
+      `import` must come before the module docstring in `LearningLean.lean`. A copy of
+      the skeleton in Claude's scratch directory: `lake build` → `Build completed
+      successfully (6 jobs)`, no warnings; `lake build Exercises` → success (4 jobs).
+- [x] 2.4 Create `LearningLean.lean` and `LearningLean/Mvp001/Basic.lean` with only a module
       docstring, and `Exercises.lean` likewise. — *verify:* **(learner)** `lake build`
       succeeds with no warnings.
-- [ ] 2.5 Confirm `.lake/` is git-ignored. — *verify:* after the build, `git status` does
+      Result (2026-11-29, learner): `lake build` → `Build completed successfully (6 jobs).`,
+      no warnings.
+- [x] 2.5 Confirm `.lake/` is git-ignored. — *verify:* after the build, `git status` does
       not list `.lake/`.
-- [ ] 2.6 Gate demonstration: add a temporary `theorem tmp : 1 = 1 := sorry` to
+      Result (2026-11-29, learner): `git status` lists no `.lake/`. New untracked
+      `lake-manifest.json` (empty `packages`), to be committed.
+- [x] 2.6 Gate demonstration: add a temporary `theorem tmp : 1 = 1 := sorry` to
       `Basic.lean`. — *verify:* **(learner)** `lake build` fails and names the `sorry`;
       revert; `lake build` green again. Output recorded in the learning log (AC 4).
-- [ ] 2.7 Update `overview.md`, `current-state.md` (structure, toolchain version) and
+      Result (2026-11-29): the learner ran it (build failed, `lake build Exercises`
+      green, green after revert). Claude re-ran it for the exact output:
+      ``error: LearningLean/Mvp001/Basic.lean:6:8: declaration uses `sorry` ``,
+      `Some required targets logged failures: - LearningLean.Mvp001.Basic`,
+      `error: build failed` (exit 1); after revert `✔ Built LearningLean.Mvp001.Basic`,
+      `Build completed successfully (6 jobs).` (exit 0). One earlier green run with the
+      `sorry` on disk turned out to be the learner and Claude editing the file at the same
+      time (the file was reverted between Claude's `cat` and `lake build`), not a gate
+      failure.
+- [x] 2.7 Update `overview.md`, `current-state.md` (structure, toolchain version) and
       `testing.md` (the confirmed gate mechanism). If the verified keys or layout differ
       from ADR-002, write a superseding ADR instead of editing it. — *verify:* docs match
       `lakefile.toml` and the repository tree.
+      Result (2026-11-29): updated. Layout and keys match ADR-002 (it leaves the mechanism
+      open), so no superseding ADR. New open question for phase 4: the option is set on the
+      library, so check whether the `hello` executable's root module is covered by the
+      gate.
 
 *Commit:* `Add Lake project skeleton with warnings-as-errors build gate`
 
@@ -235,10 +308,15 @@ the verified build.
       methodology text and the compliance record were removed; the project's own decisions
       and known gaps now live in `docs/development/quality-controls.md`. The local git history
       is re-initialized so the removed material is not in any commit (learning log).
-- [ ] 3.5 **Hosting (maintainer creates, Claude asks):** ask the maintainer to create a
+- [x] 3.5 **Hosting (maintainer creates, Claude asks):** ask the maintainer to create a
       **public** repository under <https://github.com/riniga/>, proposing a name and a
       description; then, with approval, add it as `origin` and push the branch. —
       *verify:* `git remote -v` shows the new URL; the branch is visible on GitHub.
+      *Result (2026-11-28):* <https://github.com/riniga/learning-lean>, public. Git history
+      re-initialized first (TODO 3.4); the maintainer pushed `main` (`e53afca` "Initialize
+      Learning Lean project") directly as the first commit. `git remote -v` shows
+      `origin https://github.com/riniga/learning-lean.git`; `git ls-remote origin` shows
+      `refs/heads/main` at `e53afca`. MVP-001 continues on `feature/mvp-001-hello-lean`.
 - [ ] 3.6 Open a pull request from the feature branch and let CI run. — *verify:* the three
       jobs (`Instruction file scan`, `Secret scan`, `Lean build`) are green on GitHub
       (AC 9).
